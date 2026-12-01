@@ -1,0 +1,3106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Multi-Folder Visual Design & Split Studio</title>
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --surface: rgba(20, 20, 25, 0.92);
+      --card: #16161b;
+      --border: rgba(255, 255, 255, 0.13);
+      --text: #f5f5f7;
+      --text-muted: #9a9aa2;
+      --accent: #3b82f6;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.45s ease;
+    }
+
+    body.bg-dark { background: #0b0b0e; }
+    body.bg-grey { background: #777777; }
+    body.bg-light { background: #f2f2f5; }
+
+    /* Top Profile & Studio Bar */
+    .profile-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      padding: calc(env(safe-area-inset-top) + 8px) 10px 8px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .avatar-wrapper {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1.5px solid var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+      background: #222;
+    }
+
+    .avatar-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      padding: 3px 5px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      outline: none;
+      user-select: text;
+      max-width: 82px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .avatar-name:focus {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-pill-btn {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid var(--border);
+      padding: 5px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mini-pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Optional Study Heading Banner */
+    .study-heading-bar {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 49px);
+      left: 0;
+      right: 0;
+      z-index: 22;
+      background: rgba(18, 18, 22, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 5px 14px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .study-heading-bar.visible { display: flex; }
+
+    .study-heading-input {
+      width: 100%;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #fff;
+      background: transparent;
+      border: none;
+      outline: none;
+      user-select: text;
+    }
+
+    /* Slideshow Progress Bar */
+    .slide-progress {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 49px);
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--accent);
+      z-index: 26;
+      transition: width 0.1s linear, background-color 0.2s ease;
+    }
+
+    .slide-progress.paused { background: var(--warning); }
+
+    /* Pipeline Transition Toast Banner */
+    .pipeline-toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 60px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(59, 130, 246, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 999px;
+      max-width: 92vw;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .pipeline-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Main Viewport & Split Grid */
+    .viewport {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: none;
+      padding: 56px 8px 138px;
+      transition: padding-bottom 0.25s ease, padding-top 0.2s ease;
+    }
+
+    .viewport.has-heading { padding-top: 86px; }
+    .viewport.stats-open { padding-bottom: 56dvh; }
+
+    .split-grid {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      gap: 8px;
+      grid-template-columns: 1fr;
+    }
+
+    .split-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .split-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+    @media (max-width: 640px) {
+      .split-grid.cols-3 {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(3, 1fr);
+      }
+    }
+
+    .pane {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      transition: border-color 0.2s ease, background 0.3s ease;
+    }
+
+    .split-grid:not(.cols-1) .pane.focused {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Finished / Dark State for Shorter Folder in Diashow */
+    .pane.pane-darkened {
+      background: #060608;
+      border-color: rgba(255, 255, 255, 0.04);
+      box-shadow: none !important;
+    }
+
+    .pane.pane-darkened img,
+    .pane.pane-darkened .critique-overlay {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pane-end-badge {
+      display: none;
+      position: absolute;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .pane.pane-darkened .pane-end-badge {
+      display: block;
+    }
+
+    .pane img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.15s ease-out, filter 0.25s ease, opacity 0.25s ease;
+      will-change: transform;
+      display: none;
+    }
+
+    body.notan-mode .pane img {
+      filter: grayscale(100%) contrast(185%) brightness(102%);
+    }
+
+    .critique-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: none;
+      z-index: 12;
+      transition: opacity 0.25s ease;
+    }
+
+    body.lens-active .critique-overlay { display: block; }
+
+    /* Interactive Per-Pane Folder Pill (Top-Left of Each Pane) */
+    .pane-folder-pill {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      z-index: 16;
+      background: rgba(14, 14, 18, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f4f4f5;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      max-width: 78%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .pane-folder-pill:active {
+      background: var(--accent);
+    }
+
+    /* Per-Pane Empty Dropzone Card */
+    .pane-empty-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 9px;
+      padding: 16px;
+      max-width: 270px;
+      z-index: 10;
+    }
+
+    .pane-slot-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pane-slot-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .pane-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mini-action-btn {
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .mini-action-btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
+    }
+
+    /* Zero-Text Visual Profile Strip */
+    .visual-hud-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+    }
+
+    .hud-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .hud-icon { font-size: 0.92rem; line-height: 1; }
+
+    .thermal-bar {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #27272a;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .thermal-warm {
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .thermal-cool {
+      background: linear-gradient(90deg, #06b6d4, #3b82f6);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .color-bar {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 6px 12px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .color-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    .color-swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .color-pct {
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls-bar {
+      padding: 7px 10px 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 5px;
+      border-radius: 11px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .ctrl-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .ctrl-btn.pause-mode { background: var(--warning); border-color: var(--warning); color: #111; }
+    .ctrl-btn.resume-mode { background: #22c55e; border-color: #22c55e; color: #081c0f; }
+    .ctrl-btn.stop-mode { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-header h3 { font-size: 1.02rem; font-weight: 700; }
+
+    .close-x {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.35rem;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .btn-primary {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Multi-Folder Manager Slot Cards */
+    .quick-split-banner {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(168, 85, 247, 0.14));
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-split-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #bfdbfe;
+    }
+
+    .slot-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slot-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .slot-card-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slot-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .slot-btn {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .slot-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .slot-btn.accent-outline {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: var(--accent);
+      color: #93c5fd;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-group label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill {
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pill.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .color-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    /* Split-View Visual Statistics & Extended Sheet Drawer */
+    .stats-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 122px;
+      height: 45dvh;
+      background: rgba(20, 20, 25, 0.98);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      z-index: 24;
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .stats-drawer.open { display: flex; }
+
+    .stats-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .stats-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 6px 2px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .stats-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .stats-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-right: 4px;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stat-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+
+    .stat-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-bar-bg {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Extended Sheet Cards & Co-Occurrence Badges */
+    .ext-section-card {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ext-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 6px;
+    }
+
+    .ext-folder-name-input {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      outline: none;
+      user-select: text;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ext-folder-name-input:focus {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.15);
+    }
+
+    .ext-badge-count {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.15);
+      padding: 3px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .ext-sub-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .combo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .combo-swatches {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .combo-pill-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+    }
+
+    .ext-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .ext-kpi-box {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .ext-kpi-val {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .ext-kpi-lbl {
+      font-size: 0.63rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .export-sheet-btn {
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid var(--accent);
+      color: #bfdbfe;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .glyph-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .glyph-tile {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .glyph-tile.selected {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .glyph-big { font-size: 1.45rem; line-height: 1.1; }
+    .glyph-tag { font-size: 0.72rem; font-weight: 700; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.05em; }
+    .glyph-val { font-size: 0.68rem; font-weight: 600; color: var(--text-muted); }
+
+    .lookup-box {
+      background: rgba(255, 255, 255, 0.06);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.76rem;
+      line-height: 1.42;
+      color: #e4e4e7;
+    }
+
+    .lookup-box strong {
+      display: block;
+      color: #93c5fd;
+      margin-bottom: 3px;
+      font-size: 0.78rem;
+    }
+
+    .glossary-row {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      line-height: 1.35;
+      color: #d4d4d8;
+    }
+
+    .glossary-sym {
+      font-size: 1.1rem;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body class="bg-dark">
+
+  <!-- Top Profile & Studio Controls -->
+  <header class="profile-bar">
+    <div class="profile-info">
+      <div class="avatar-wrapper" id="avatarTrigger" title="Change Avatar">
+        <img id="avatarImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'%3E%3Cpath d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/%3E%3C/svg%3E" alt="Avatar" />
+      </div>
+      <span id="avatarName" class="avatar-name" contenteditable="true" spellcheck="false">Studio</span>
+    </div>
+    <div class="top-actions">
+      <button class="mini-pill-btn" id="btnHeadingToggle" title="Optional Session Heading">T+</button>
+      <button class="mini-pill-btn" id="btnLensToggle" title="Design Lens: Thirds + Color Wheel">📐</button>
+      <button class="mini-pill-btn" id="btnNotanToggle" title="Notan Silhouette / Value Mode">◑</button>
+      <button class="mini-pill-btn" id="btnBgCycle" title="Background Mode">BG</button>
+      <button class="mini-pill-btn" id="btnSplitCycle" title="Split View (1, 2, 3)">1×1</button>
+      <button class="mini-pill-btn active" id="btnToggleStats" style="display:none;">📊</button>
+    </div>
+  </header>
+
+  <!-- Optional Editable Study Heading -->
+  <div class="study-heading-bar" id="headingBar">
+    <input type="text" class="study-heading-input" id="studyHeadingInput" placeholder="Session Title (e.g. Main Char 1 vs 2 vs 3)..." />
+  </div>
+
+  <div class="slide-progress" id="slideProgress"></div>
+
+  <!-- Pipeline Folder Transition Toast -->
+  <div class="pipeline-toast" id="pipelineToast" role="status" aria-live="polite"></div>
+
+  <!-- Main Stage (Each Pane Has Its Own Folder / Creation Pool) -->
+  <main class="viewport" id="viewport">
+    <div class="split-grid cols-1" id="splitGrid">
+
+      <!-- Pane 0 (Main Char 1) -->
+      <div class="pane focused" data-pane="0">
+        <button class="pane-folder-pill" id="pillPane0">📁 Main Char 1 (0)</button>
+        <span class="pane-end-badge">END</span>
+        <div class="pane-empty-box" id="emptyPane0">
+          <div class="pane-slot-title">Slot 1 • Main Char 1</div>
+          <div class="pane-slot-sub">Load a folder or split one folder across 2 or 3 panels</div>
+          <div class="pane-btn-row">
+            <button class="mini-action-btn" data-pick-folder="0">📁 Folder</button>
+            <button class="mini-action-btn secondary" data-pick-files="0">🖼 Photos</button>
+            <button class="mini-action-btn secondary" id="btnQuickSplit2">⚡ 1 Folder → 2 Panes</button>
+            <button class="mini-action-btn secondary" id="btnQuickSplit3">⚡ 1 Folder → 3 Panes</button>
+          </div>
+        </div>
+        <img id="imgPane0" alt="Frame 1" />
+        <canvas class="critique-overlay" id="overlayPane0"></canvas>
+      </div>
+
+      <!-- Pane 1 (Main Char 2) -->
+      <div class="pane" data-pane="1" style="display:none;">
+        <button class="pane-folder-pill" id="pillPane1">📁 Main Char 2 (0)</button>
+        <span class="pane-end-badge">END</span>
+        <div class="pane-empty-box" id="emptyPane1">
+          <div class="pane-slot-title">Slot 2 • Main Char 2</div>
+          <div class="pane-slot-sub">Load a folder, mirror Pane 1, or split by structure</div>
+          <div class="pane-btn-row">
+            <button class="mini-action-btn" data-pick-folder="1">📁 Folder</button>
+            <button class="mini-action-btn secondary" data-pick-files="1">🖼 Photos</button>
+            <button class="mini-action-btn secondary" data-copy-from="0" data-copy-to="1" id="btnCopy0to1" style="display:none;">= Pane 1</button>
+            <button class="mini-action-btn secondary" data-split-struct="1" id="btnStruct1" style="display:none;">🌳 Split Order</button>
+          </div>
+        </div>
+        <img id="imgPane1" alt="Frame 2" />
+        <canvas class="critique-overlay" id="overlayPane1"></canvas>
+      </div>
+
+      <!-- Pane 2 (Main Char 3) -->
+      <div class="pane" data-pane="2" style="display:none;">
+        <button class="pane-folder-pill" id="pillPane2">📁 Main Char 3 (0)</button>
+        <span class="pane-end-badge">END</span>
+        <div class="pane-empty-box" id="emptyPane2">
+          <div class="pane-slot-title">Slot 3 • Main Char 3</div>
+          <div class="pane-slot-sub">Load a folder, mirror Pane 1, or split by structure</div>
+          <div class="pane-btn-row">
+            <button class="mini-action-btn" data-pick-folder="2">📁 Folder</button>
+            <button class="mini-action-btn secondary" data-pick-files="2">🖼 Photos</button>
+            <button class="mini-action-btn secondary" data-copy-from="0" data-copy-to="2" id="btnCopy0to2" style="display:none;">= Pane 1</button>
+            <button class="mini-action-btn secondary" data-split-struct="1" id="btnStruct2" style="display:none;">🌳 Split Order</button>
+          </div>
+        </div>
+        <img id="imgPane2" alt="Frame 3" />
+        <canvas class="critique-overlay" id="overlayPane2"></canvas>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Split-View Visual Statistics & Extended Sheet Drawer -->
+  <section class="stats-drawer" id="statsDrawer" aria-label="Visual Statistics">
+    <div class="modal-header">
+      <h3>Visual Matrix</h3>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button class="export-sheet-btn" id="btnExportExtendedCsv" title="Download Extended CSV Sheet">⬇ CSV Sheet</button>
+        <button class="close-x" id="closeStats">×</button>
+      </div>
+    </div>
+
+    <div class="stats-tabs">
+      <button class="stats-tab active" data-tab="show">Show (10)</button>
+      <button class="stats-tab" data-tab="extended">Extended Sheet</button>
+      <button class="stats-tab" data-tab="image">Frame (10)</button>
+      <button class="stats-tab" data-tab="glyphs">HUD</button>
+      <button class="stats-tab" data-tab="glossary">? Key</button>
+    </div>
+
+    <div class="stats-list" id="statsList"></div>
+  </section>
+
+  <!-- Bottom Dock -->
+  <footer class="bottom-dock">
+    <!-- Glanceable Icon-Only HUD -->
+    <div class="visual-hud-bar" id="visualHudBar" title="Tap for Semiotic Lookup">
+      <div class="hud-chip" data-lookup="mood">
+        <span class="hud-icon" id="hudMoodIcon">☀️</span>
+        <span id="hudMoodCode">HEROIC</span>
+      </div>
+
+      <div class="thermal-bar" data-lookup="thermal" title="Warm vs Cool Ratio">
+        <div class="thermal-warm" id="hudWarmFill" style="width:50%;"></div>
+        <div class="thermal-cool" id="hudCoolFill" style="width:50%;"></div>
+      </div>
+
+      <div class="hud-chip" data-lookup="focus">
+        <span class="hud-icon" id="hudFocusIcon">◎</span>
+        <span id="hudFocusCode">CENTER</span>
+      </div>
+
+      <div class="hud-chip" data-lookup="contrast">
+        <span class="hud-icon" id="hudContrastIcon">◐</span>
+        <span id="hudContrastCode">HIGH</span>
+      </div>
+    </div>
+
+    <!-- Top 4 Dominant Color Swatches -->
+    <div class="color-bar" id="colorBar"></div>
+
+    <!-- Navigation & Multi-Folder Controls -->
+    <div class="controls-bar">
+      <button class="ctrl-btn" id="btnNextAll" disabled>⇄ Next All</button>
+      <button class="ctrl-btn" id="btnZoom" disabled>🔍 Zoom</button>
+      <button class="ctrl-btn" id="btnSlideshow" disabled>▶ Diashow</button>
+      <button class="ctrl-btn" id="btnFolderManager">📁 Folders</button>
+
+      <!-- Active Diashow Controls -->
+      <button class="ctrl-btn pause-mode" id="btnPauseResume" style="display:none;">⏸ Pause</button>
+      <button class="ctrl-btn" id="btnNextSlide" style="display:none;">Skip ⏭</button>
+      <button class="ctrl-btn stop-mode" id="btnStopSlide" style="display:none;">■ Stop</button>
+    </div>
+  </footer>
+
+  <!-- Multi-Folder Split Manager Modal -->
+  <div class="modal-backdrop" id="folderModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Split-Screen Folder Manager</h3>
+        <button class="close-x" id="closeFolderModal">×</button>
+      </div>
+
+      <div class="quick-split-banner">
+        <div class="quick-split-title">⚡ Single Folder → Split Across Panels</div>
+        <div class="slot-actions">
+          <button class="slot-btn primary" id="btnPickAndSplit2">📁 Open 1 Folder → 2 Panes</button>
+          <button class="slot-btn primary" id="btnPickAndSplit3">📁 Open 1 Folder → 3 Panes</button>
+        </div>
+      </div>
+
+      <div id="slotCardsContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Slideshow Settings Modal -->
+  <div class="modal-backdrop" id="configModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Split Diashow Settings</h3>
+        <button class="close-x" id="closeConfig">×</button>
+      </div>
+
+      <div class="form-group">
+        <label>Split Screen Panes</label>
+        <div class="pill-row" id="modalSplitPills">
+          <button class="pill selected" data-split="1">1×1</button>
+          <button class="pill" data-split="2">2-Split</button>
+          <button class="pill" data-split="3">3-Split</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Time Per Slide</label>
+        <div class="pill-row" id="timePills">
+          <button class="pill" data-sec="1.5">1.5s</button>
+          <button class="pill selected" data-sec="3">3s</button>
+          <button class="pill" data-sec="5">5s</button>
+          <button class="pill" data-sec="10">10s</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Order Per Folder</label>
+        <div class="pill-row" id="orderPills">
+          <button class="pill selected" data-order="random">Random</button>
+          <button class="pill" data-order="folder">Sequential</button>
+          <button class="pill" data-order="pipeline">Folder Pipeline</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Shorter Folder Sync</label>
+        <div class="pill-row" id="syncPills">
+          <button class="pill selected" data-sync="loop">Loop Shorter</button>
+          <button class="pill" data-sync="dark">Dark & Continue</button>
+          <button class="pill" data-sync="stop">Stop at Shortest</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Dominant Color Filter</label>
+        <div class="pill-row" id="colorFilterPills">
+          <button class="pill selected" data-color="All">All</button>
+          <button class="pill color-pill" data-color="Red"><span class="dot" style="background:#ef4444"></span>Red</button>
+          <button class="pill color-pill" data-color="Orange"><span class="dot" style="background:#f97316"></span>Orange</button>
+          <button class="pill color-pill" data-color="Yellow"><span class="dot" style="background:#eab308"></span>Yellow</button>
+          <button class="pill color-pill" data-color="Green"><span class="dot" style="background:#22c55e"></span>Green</button>
+          <button class="pill color-pill" data-color="Cyan"><span class="dot" style="background:#06b6d4"></span>Cyan</button>
+          <button class="pill color-pill" data-color="Blue"><span class="dot" style="background:#3b82f6"></span>Blue</button>
+          <button class="pill color-pill" data-color="Purple"><span class="dot" style="background:#a855f7"></span>Purple</button>
+          <button class="pill color-pill" data-color="Pink"><span class="dot" style="background:#ec4899"></span>Pink</button>
+          <button class="pill color-pill" data-color="Black / Dark"><span class="dot" style="background:#18181b"></span>Dark</button>
+          <button class="pill color-pill" data-color="White / Light"><span class="dot" style="background:#f4f4f5"></span>Light</button>
+          <button class="pill color-pill" data-color="Grey"><span class="dot" style="background:#71717a"></span>Grey</button>
+        </div>
+      </div>
+
+      <p id="scanStatus" style="font-size:0.8rem; color:var(--text-muted); display:none;"></p>
+      <button class="btn-primary" id="btnStartSlideshow">Start Split Diashow</button>
+    </div>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="targetFolderInput" webkitdirectory directory multiple accept="image/*" />
+  <input type="file" id="targetFilesInput" multiple accept="image/*" />
+  <input type="file" id="avatarInput" accept="image/*" />
+
+  <script>
+    const COLOR_GROUP_SWATCHES = {
+      'Red': '#ef4444', 'Orange': '#f97316', 'Yellow': '#eab308',
+      'Green': '#22c55e', 'Cyan': '#06b6d4', 'Blue': '#3b82f6',
+      'Purple': '#a855f7', 'Pink': '#ec4899', 'Black / Dark': '#27272a',
+      'White / Light': '#f4f4f5', 'Grey': '#71717a'
+    };
+
+    const BG_MODES = [
+      { id: 'dark', label: 'BG: Dark' },
+      { id: 'grey', label: 'BG: 18%' },
+      { id: 'light', label: 'BG: Light' },
+      { id: 'adaptive', label: 'BG: Glow' },
+      { id: 'complement', label: 'BG: Opp' }
+    ];
+
+    const SYMBOL_GLOSSARY = [
+      { sym: '☀️', title: 'HEROIC (High Arousal + Bright)', desc: 'Vivid saturation + high brightness. Signals optimism, charisma, and immediate shelf/thumbnail pop (shonen heroes, upbeat album art, collector toys).' },
+      { sym: '🔥', title: 'MYTHIC (High Saturation + Deep Shadow)', desc: 'Rich pigments anchored in darkness. Evokes power, dramatic tension, or rarity (foil trading cards, anti-heroes, heavy/synth music covers).' },
+      { sym: '🌙', title: 'ETHEREAL (Soft Chroma + Airy Light)', desc: 'Low saturation + open brightness. Creates psychological distance, nostalgia, or dreamlike calm (slice-of-life frames, ambient/indie sleeves).' },
+      { sym: '🎭', title: 'NOIR (Low Key + Muted Chroma)', desc: 'Deep shadow + restrained color. Triggers analytical focus, mystery, or psychological thriller tension.' },
+      { sym: '— / △ / ⌒', title: 'COLOR HARMONY (Polar Wheel)', desc: '— Complementary (opposing tension), △ Triadic (dynamic balance), ⌒ Analogous (cohesive mood), • Monochromatic (singular focus).' },
+      { sym: '◎ / 回 / ❖', title: 'FOCAL PULL (Spatial Hierarchy)', desc: '◎ Center Spotlight (locks eye on face/emblem), 回 Frame Vignette (pushes eye to borders/world), ❖ Spread (even all-over scanning).' },
+      { sym: '◐ / ◑ / ○', title: 'VALUE CONTRAST (Lighting Mass)', desc: '◐ Chiaroscuro (dramatic silhouette readability), ◑ Studio (balanced mid-tone modeling), ○ Flat/Graphic (cel-shaded hue boundaries).' }
+    ];
+
+    function rgbToHsl(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+      const l = (max + min) / 2;
+      const d = max - min;
+      if (d === 0) return { h: 0, s: 0, l };
+      const s = d / (1 - Math.abs(2 * l - 1));
+      let h = 0;
+      if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) * 60;
+      else if (max === gn) h = ((bn - rn) / d + 2) * 60;
+      else h = ((rn - gn) / d + 4) * 60;
+      return { h, s, l };
+    }
+
+    function rgbToColorGroup(r, g, b) {
+      const { h, s, l } = rgbToHsl(r, g, b);
+      if (l < 0.14) return 'Black / Dark';
+      if (l > 0.88 && s < 0.22) return 'White / Light';
+      if (s < 0.14) return 'Grey';
+      if (h >= 345 || h < 15) return 'Red';
+      if (h < 44) return 'Orange';
+      if (h < 68) return 'Yellow';
+      if (h < 165) return 'Green';
+      if (h < 198) return 'Cyan';
+      if (h < 258) return 'Blue';
+      if (h < 296) return 'Purple';
+      return 'Pink';
+    }
+
+    function rgbToHex(rgbStr) {
+      const [r, g, b] = rgbStr.split(',').map(Number);
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    function createEmptyFolderTelemetry(folderName) {
+      return {
+        name: folderName,
+        framesCount: 0,
+        colorTotals: {},
+        pairCounts: {},
+        triadCounts: {},
+        quadCounts: {},
+        moodCounts: {},
+        warmSum: 0,
+        contrastSum: 0
+      };
+    }
+
+    // --- Independent Multi-Folder State per Pane ---
+    const state = {
+      panePools: [
+        { label: 'Main Char 1', items: [], currentIdx: -1 },
+        { label: 'Main Char 2', items: [], currentIdx: -1 },
+        { label: 'Main Char 3', items: [], currentIdx: -1 }
+      ],
+      pendingPickPane: 0,
+      pendingReplaceMode: true,
+      pendingAutoSplitCount: 0,
+
+      splitCount: 1,
+      focusedPane: 0,
+      paneUrls: [null, null, null],
+      paneAnalyses: [null, null, null],
+
+      bgModeIdx: 0,
+      lensActive: false,
+      notanActive: false,
+      scale: 1,
+      panX: 0,
+      panY: 0,
+      isDragging: false,
+      startX: 0,
+      startY: 0,
+      moved: false,
+
+      slideSec: 3,
+      slideOrder: 'random',
+      slideSyncMode: 'loop',
+      slideColorFilter: 'All',
+      isPlaying: false,
+      isPaused: false,
+      paneQueues: [[], [], []],
+      slideStep: 0,
+      maxSteps: 0,
+
+      // Sequential Multi-Subfolder Pipeline State
+      pipelineBuckets: [],
+      pipelineCursor: 0,
+      pipelineActiveNames: [],
+      toastTimer: null,
+
+      // Extended Multi-Folder & Co-Occurrence Telemetry
+      slidesShownCount: 0,
+      sessionColorTotals: {},
+      globalPairCounts: {},
+      globalTriadCounts: {},
+      globalQuadCounts: {},
+      folderTelemetry: {}, // keyed by folder id/name -> createEmptyFolderTelemetry
+
+      slideTimer: null,
+      progressTimer: null,
+      slideStartTime: 0,
+      remainingMs: 0,
+      activeStatsTab: 'show',
+      selectedLookupKey: 'mood'
+    };
+
+    // --- DOM Elements ---
+    const el = {
+      avatarTrigger: document.getElementById('avatarTrigger'),
+      avatarImg: document.getElementById('avatarImg'),
+      avatarName: document.getElementById('avatarName'),
+      avatarInput: document.getElementById('avatarInput'),
+      btnHeadingToggle: document.getElementById('btnHeadingToggle'),
+      headingBar: document.getElementById('headingBar'),
+      studyHeadingInput: document.getElementById('studyHeadingInput'),
+      btnLensToggle: document.getElementById('btnLensToggle'),
+      btnNotanToggle: document.getElementById('btnNotanToggle'),
+      btnBgCycle: document.getElementById('btnBgCycle'),
+      btnSplitCycle: document.getElementById('btnSplitCycle'),
+      btnToggleStats: document.getElementById('btnToggleStats'),
+      slideProgress: document.getElementById('slideProgress'),
+      pipelineToast: document.getElementById('pipelineToast'),
+      viewport: document.getElementById('viewport'),
+      splitGrid: document.getElementById('splitGrid'),
+      panes: [
+        document.querySelector('.pane[data-pane="0"]'),
+        document.querySelector('.pane[data-pane="1"]'),
+        document.querySelector('.pane[data-pane="2"]')
+      ],
+      panePills: [
+        document.getElementById('pillPane0'),
+        document.getElementById('pillPane1'),
+        document.getElementById('pillPane2')
+      ],
+      paneEmpties: [
+        document.getElementById('emptyPane0'),
+        document.getElementById('emptyPane1'),
+        document.getElementById('emptyPane2')
+      ],
+      paneImgs: [
+        document.getElementById('imgPane0'),
+        document.getElementById('imgPane1'),
+        document.getElementById('imgPane2')
+      ],
+      paneOverlays: [
+        document.getElementById('overlayPane0'),
+        document.getElementById('overlayPane1'),
+        document.getElementById('overlayPane2')
+      ],
+      visualHudBar: document.getElementById('visualHudBar'),
+      hudMoodIcon: document.getElementById('hudMoodIcon'),
+      hudMoodCode: document.getElementById('hudMoodCode'),
+      hudWarmFill: document.getElementById('hudWarmFill'),
+      hudCoolFill: document.getElementById('hudCoolFill'),
+      hudFocusIcon: document.getElementById('hudFocusIcon'),
+      hudFocusCode: document.getElementById('hudFocusCode'),
+      hudContrastIcon: document.getElementById('hudContrastIcon'),
+      hudContrastCode: document.getElementById('hudContrastCode'),
+      colorBar: document.getElementById('colorBar'),
+      targetFolderInput: document.getElementById('targetFolderInput'),
+      targetFilesInput: document.getElementById('targetFilesInput'),
+      btnNextAll: document.getElementById('btnNextAll'),
+      btnZoom: document.getElementById('btnZoom'),
+      btnSlideshow: document.getElementById('btnSlideshow'),
+      btnFolderManager: document.getElementById('btnFolderManager'),
+      btnPauseResume: document.getElementById('btnPauseResume'),
+      btnNextSlide: document.getElementById('btnNextSlide'),
+      btnStopSlide: document.getElementById('btnStopSlide'),
+      folderModal: document.getElementById('folderModal'),
+      closeFolderModal: document.getElementById('closeFolderModal'),
+      slotCardsContainer: document.getElementById('slotCardsContainer'),
+      configModal: document.getElementById('configModal'),
+      closeConfig: document.getElementById('closeConfig'),
+      btnStartSlideshow: document.getElementById('btnStartSlideshow'),
+      scanStatus: document.getElementById('scanStatus'),
+      statsDrawer: document.getElementById('statsDrawer'),
+      closeStats: document.getElementById('closeStats'),
+      statsList: document.getElementById('statsList'),
+      btnExportExtendedCsv: document.getElementById('btnExportExtendedCsv')
+    };
+
+    const analysisCanvas = document.createElement('canvas');
+    analysisCanvas.width = 64;
+    analysisCanvas.height = 64;
+    const analysisCtx = analysisCanvas.getContext('2d', { willReadFrequently: true });
+
+    // --- Pipeline Transition Notification ---
+    function showPipelineMessage(msg) {
+      clearTimeout(state.toastTimer);
+      el.pipelineToast.textContent = msg;
+      el.pipelineToast.classList.add('visible');
+      state.toastTimer = setTimeout(() => {
+        el.pipelineToast.classList.remove('visible');
+      }, 3800);
+    }
+
+    // --- Profile & Heading Persistence ---
+    function loadPreferences() {
+      const savedName = localStorage.getItem('rf_avatar_name');
+      const savedImg = localStorage.getItem('rf_avatar_img');
+      const savedTitle = localStorage.getItem('rf_study_heading');
+      const titleVisible = localStorage.getItem('rf_heading_visible') === '1';
+
+      if (savedName) el.avatarName.textContent = savedName;
+      if (savedImg) el.avatarImg.src = savedImg;
+      if (savedTitle) el.studyHeadingInput.value = savedTitle;
+      if (titleVisible) setHeadingVisible(true);
+    }
+
+    function setHeadingVisible(visible) {
+      el.headingBar.classList.toggle('visible', visible);
+      el.viewport.classList.toggle('has-heading', visible);
+      el.btnHeadingToggle.classList.toggle('active', visible);
+      localStorage.setItem('rf_heading_visible', visible ? '1' : '0');
+    }
+
+    el.btnHeadingToggle.addEventListener('click', () => {
+      const next = !el.headingBar.classList.contains('visible');
+      setHeadingVisible(next);
+      if (next) el.studyHeadingInput.focus();
+    });
+
+    el.studyHeadingInput.addEventListener('input', () => {
+      localStorage.setItem('rf_study_heading', el.studyHeadingInput.value);
+    });
+
+    el.avatarName.addEventListener('blur', () => {
+      const clean = el.avatarName.textContent.trim() || 'Studio';
+      el.avatarName.textContent = clean;
+      localStorage.setItem('rf_avatar_name', clean);
+    });
+
+    el.avatarName.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); el.avatarName.blur(); }
+    });
+
+    el.avatarTrigger.addEventListener('click', () => el.avatarInput.click());
+
+    el.avatarInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 128;
+          canvas.height = 128;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, 128, 128);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          el.avatarImg.src = dataUrl;
+          localStorage.setItem('rf_avatar_img', dataUrl);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // --- Design Lens & Notan Toggles ---
+    el.btnLensToggle.addEventListener('click', () => {
+      state.lensActive = !state.lensActive;
+      document.body.classList.toggle('lens-active', state.lensActive);
+      el.btnLensToggle.classList.toggle('active', state.lensActive);
+      if (state.lensActive) drawAllCritiqueOverlays();
+    });
+
+    el.btnNotanToggle.addEventListener('click', () => {
+      state.notanActive = !state.notanActive;
+      document.body.classList.toggle('notan-mode', state.notanActive);
+      el.btnNotanToggle.classList.toggle('active', state.notanActive);
+    });
+
+    function drawCritiqueOverlay(paneIdx) {
+      if (!state.lensActive) return;
+      const canvas = el.paneOverlays[paneIdx];
+      const pane = el.panes[paneIdx];
+      const analysis = state.paneAnalyses[paneIdx];
+      if (!canvas || !pane || !analysis || pane.classList.contains('pane-darkened')) return;
+
+      const rect = pane.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      for (let i = 1; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo((w * i) / 3, 0); ctx.lineTo((w * i) / 3, h);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, (h * i) / 3); ctx.lineTo(w, (h * i) / 3);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      for (let ix = 1; ix <= 2; ix++) {
+        for (let iy = 1; iy <= 2; iy++) {
+          ctx.beginPath();
+          ctx.arc((w * ix) / 3, (h * iy) / 3, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (analysis.anchor) {
+        const ax = analysis.anchor.x * w;
+        const ay = analysis.anchor.y * h;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(ax, ay, 11, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(ax - 16, ay); ctx.lineTo(ax + 16, ay);
+        ctx.moveTo(ax, ay - 16); ctx.lineTo(ax, ay + 16);
+        ctx.stroke();
+      }
+
+      const radius = Math.min(26, Math.min(w, h) * 0.14);
+      const cx = w - radius - 10;
+      const cy = h - radius - 10;
+
+      ctx.fillStyle = 'rgba(12, 12, 16, 0.78)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let deg = 0; deg < 360; deg += 15) {
+        ctx.strokeStyle = `hsl(${deg}, 80%, 55%)`;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, ((deg - 7) * Math.PI) / 180, ((deg + 8) * Math.PI) / 180);
+        ctx.stroke();
+      }
+
+      const pts = analysis.top10.slice(0, 4).map(c => {
+        const [r, g, b] = c.rgb.split(',').map(Number);
+        const { h: hue, s: sat } = rgbToHsl(r, g, b);
+        const rad = (hue * Math.PI) / 180;
+        const dist = Math.max(4, sat * (radius - 4));
+        return { x: cx + Math.cos(rad) * dist, y: cy + Math.sin(rad) * dist, rgb: c.rgb };
+      });
+
+      if (pts.length > 1) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      pts.forEach(p => {
+        ctx.fillStyle = `rgb(${p.rgb})`;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+    }
+
+    function drawAllCritiqueOverlays() {
+      for (let i = 0; i < state.splitCount; i++) drawCritiqueOverlay(i);
+    }
+
+    window.addEventListener('resize', drawAllCritiqueOverlays);
+
+    // --- Studio Background Switcher ---
+    function applyStudioBackground() {
+      const mode = BG_MODES[state.bgModeIdx];
+      el.btnBgCycle.textContent = mode.label;
+      document.body.classList.remove('bg-dark', 'bg-grey', 'bg-light');
+      document.body.style.background = '';
+
+      const activeAnalysis = state.paneAnalyses[state.focusedPane];
+      const primaryRgb = activeAnalysis?.top10?.[0]?.rgb || '59,130,246';
+
+      if (mode.id === 'dark' || mode.id === 'grey' || mode.id === 'light') {
+        document.body.classList.add(`bg-${mode.id}`);
+      } else if (mode.id === 'adaptive') {
+        document.body.style.background = `radial-gradient(circle at 50% 45%, rgba(${primaryRgb}, 0.44), #09090c 82%)`;
+      } else if (mode.id === 'complement') {
+        const [r, g, b] = primaryRgb.split(',').map(Number);
+        document.body.style.background = `radial-gradient(circle at 50% 45%, rgba(${255 - r},${255 - g},${255 - b}, 0.35), #0c0c10 85%)`;
+      }
+    }
+
+    el.btnBgCycle.addEventListener('click', () => {
+      state.bgModeIdx = (state.bgModeIdx + 1) % BG_MODES.length;
+      applyStudioBackground();
+    });
+
+    // --- Split View Layout Switcher ---
+    function setSplitLayout(count) {
+      state.splitCount = count;
+      el.btnSplitCycle.textContent = count === 1 ? '1×1' : `${count}-Split`;
+
+      document.querySelectorAll('#modalSplitPills .pill').forEach(p => {
+        p.classList.toggle('selected', Number(p.dataset.split) === count);
+      });
+
+      el.splitGrid.className = `split-grid cols-${count}`;
+      el.panes.forEach((pane, idx) => {
+        pane.style.display = idx < count ? 'flex' : 'none';
+      });
+
+      if (state.focusedPane >= count) setFocusedPane(0);
+      syncPaneEmptyCards();
+      requestAnimationFrame(drawAllCritiqueOverlays);
+    }
+
+    function setFocusedPane(paneIdx) {
+      state.focusedPane = paneIdx;
+      el.panes.forEach((p, idx) => p.classList.toggle('focused', idx === paneIdx));
+      const analysis = state.paneAnalyses[paneIdx];
+      if (analysis) {
+        renderBottomVisualHud(analysis);
+        renderColorBar(analysis.top10.slice(0, 4));
+        applyStudioBackground();
+        if (el.statsDrawer.classList.contains('open')) renderStatsDrawerContent();
+      }
+    }
+
+    el.btnSplitCycle.addEventListener('click', () => {
+      const next = (state.splitCount % 3) + 1;
+      setSplitLayout(next);
+    });
+
+    function clearPaneDarkenedState() {
+      el.panes.forEach(p => p.classList.remove('pane-darkened'));
+    }
+
+    // --- Extract Subfolder Buckets in Natural Order ---
+    function extractSubfolderBuckets(items, fallbackName) {
+      const sorted = [...items].sort((a, b) =>
+        a.path.localeCompare(b.path, undefined, { numeric: true })
+      );
+      const groupsMap = new Map();
+      sorted.forEach(item => {
+        const parts = item.path.split('/');
+        const bucket = parts.length >= 3
+          ? parts.slice(1, parts.length - 1).join('/')
+          : (parts.length === 2 ? parts[0] : fallbackName);
+        if (!groupsMap.has(bucket)) groupsMap.set(bucket, []);
+        groupsMap.get(bucket).push({ ...item });
+      });
+      return Array.from(groupsMap.entries()).map(([name, bucketItems]) => ({
+        name,
+        items: bucketItems
+      }));
+    }
+
+    // --- Per-Pane Folder & File Ingestion ---
+    function triggerPickerForPane(paneIdx, isFolder, replaceExisting = true, autoSplitCount = 0) {
+      state.pendingPickPane = paneIdx;
+      state.pendingReplaceMode = replaceExisting;
+      state.pendingAutoSplitCount = autoSplitCount;
+      if (isFolder) {
+        el.targetFolderInput.value = '';
+        el.targetFolderInput.click();
+      } else {
+        el.targetFilesInput.value = '';
+        el.targetFilesInput.click();
+      }
+    }
+
+    function ingestIntoPane(paneIdx, fileList, replaceExisting = true, autoSplitCount = 0) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (files.length === 0) return;
+
+      const firstRel = files[0].webkitRelativePath || '';
+      const detectedFolder = firstRel.includes('/')
+        ? firstRel.split('/')[0]
+        : `Main Char ${paneIdx + 1}`;
+
+      const mapped = files
+        .map(file => ({
+          file,
+          path: file.webkitRelativePath || file.name,
+          top10: null,
+          dominantGroup: null
+        }))
+        .sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
+
+      const pool = state.panePools[paneIdx];
+      if (replaceExisting || pool.items.length === 0) {
+        pool.items = mapped;
+        pool.label = detectedFolder;
+        pool.currentIdx = -1;
+      } else {
+        pool.items.push(...mapped);
+      }
+
+      clearPaneDarkenedState();
+
+      if (autoSplitCount >= 2 && paneIdx === 0) {
+        splitSingleFolderByStructure(autoSplitCount);
+        el.folderModal.classList.remove('open');
+        return;
+      }
+
+      syncPaneEmptyCards();
+      renderPaneItem(paneIdx, 0, false);
+      if (el.folderModal.classList.contains('open')) renderFolderManagerCards();
+    }
+
+    function copyPanePool(fromIdx, toIdx) {
+      const src = state.panePools[fromIdx];
+      if (src.items.length === 0) return;
+      state.panePools[toIdx] = {
+        label: src.label,
+        items: src.items.map(it => ({ ...it })),
+        currentIdx: -1
+      };
+      clearPaneDarkenedState();
+      syncPaneEmptyCards();
+      renderPaneItem(toIdx, 0, false);
+      if (el.folderModal.classList.contains('open')) renderFolderManagerCards();
+    }
+
+    // --- Split One Folder Across 2 or 3 Panels ---
+    function splitSingleFolderByStructure(targetCount = 3) {
+      const src = state.panePools[0];
+      if (src.items.length === 0) return;
+
+      if (src.items.length === 1) {
+        setSplitLayout(1);
+        syncPaneEmptyCards();
+        renderPaneItem(0, 0, false);
+        return;
+      }
+
+      const sorted = [...src.items].sort((a, b) =>
+        a.path.localeCompare(b.path, undefined, { numeric: true })
+      );
+
+      const buckets = extractSubfolderBuckets(sorted, src.label);
+      const effectiveSplits = Math.min(targetCount, sorted.length);
+
+      if (buckets.length >= 2) {
+        const chosenCount = Math.min(targetCount, buckets.length);
+        for (let i = 0; i < 3; i++) {
+          if (i < chosenCount) {
+            state.panePools[i] = {
+              label: buckets[i].name,
+              items: buckets[i].items,
+              currentIdx: -1
+            };
+          } else {
+            state.panePools[i] = { label: `Main Char ${i + 1}`, items: [], currentIdx: -1 };
+          }
+        }
+        setSplitLayout(chosenCount);
+      } else {
+        const chunkSize = Math.ceil(sorted.length / effectiveSplits);
+        for (let i = 0; i < 3; i++) {
+          const slice = i < effectiveSplits
+            ? sorted.slice(i * chunkSize, (i + 1) * chunkSize).map(it => ({ ...it }))
+            : [];
+          if (slice.length > 0) {
+            state.panePools[i] = {
+              label: `${src.label} [${i + 1}/${effectiveSplits}]`,
+              items: slice,
+              currentIdx: -1
+            };
+          } else {
+            state.panePools[i] = { label: `Main Char ${i + 1}`, items: [], currentIdx: -1 };
+          }
+        }
+        setSplitLayout(effectiveSplits);
+      }
+
+      clearPaneDarkenedState();
+      syncPaneEmptyCards();
+      for (let i = 0; i < state.splitCount; i++) {
+        if (state.panePools[i].items.length > 0) renderPaneItem(i, 0, false);
+      }
+      if (el.folderModal.classList.contains('open')) renderFolderManagerCards();
+    }
+
+    function syncPaneEmptyCards() {
+      const hasAnyImages = state.panePools.some(p => p.items.length > 0);
+      el.btnNextAll.disabled = !hasAnyImages;
+      el.btnZoom.disabled = !hasAnyImages;
+      el.btnSlideshow.disabled = !hasAnyImages;
+
+      const pane0Count = state.panePools[0].items.length;
+      document.getElementById('btnCopy0to1').style.display = pane0Count > 0 ? 'inline-block' : 'none';
+      document.getElementById('btnCopy0to2').style.display = pane0Count > 0 ? 'inline-block' : 'none';
+      document.getElementById('btnStruct1').style.display = pane0Count >= 2 ? 'inline-block' : 'none';
+      document.getElementById('btnStruct2').style.display = pane0Count >= 3 ? 'inline-block' : 'none';
+
+      state.panePools.forEach((pool, idx) => {
+        el.panePills[idx].textContent = `📁 ${pool.label} (${pool.items.length})`;
+        const empty = pool.items.length === 0;
+        el.paneEmpties[idx].style.display = empty ? 'flex' : 'none';
+        el.paneImgs[idx].style.display = empty ? 'none' : 'block';
+      });
+    }
+
+    el.targetFolderInput.addEventListener('change', (e) => {
+      ingestIntoPane(state.pendingPickPane, e.target.files, state.pendingReplaceMode, state.pendingAutoSplitCount);
+    });
+
+    el.targetFilesInput.addEventListener('change', (e) => {
+      ingestIntoPane(state.pendingPickPane, e.target.files, state.pendingReplaceMode, state.pendingAutoSplitCount);
+    });
+
+    document.getElementById('btnQuickSplit2').addEventListener('click', (e) => {
+      e.stopPropagation();
+      triggerPickerForPane(0, true, true, 2);
+    });
+
+    document.getElementById('btnQuickSplit3').addEventListener('click', (e) => {
+      e.stopPropagation();
+      triggerPickerForPane(0, true, true, 3);
+    });
+
+    document.getElementById('btnPickAndSplit2').addEventListener('click', () => {
+      triggerPickerForPane(0, true, true, 2);
+    });
+
+    document.getElementById('btnPickAndSplit3').addEventListener('click', () => {
+      triggerPickerForPane(0, true, true, 3);
+    });
+
+    document.querySelectorAll('[data-pick-folder]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        triggerPickerForPane(Number(btn.dataset.pickFolder), true, true, 0);
+      });
+    });
+
+    document.querySelectorAll('[data-pick-files]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        triggerPickerForPane(Number(btn.dataset.pickFiles), false, true, 0);
+      });
+    });
+
+    document.querySelectorAll('[data-copy-from]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyPanePool(Number(btn.dataset.copyFrom), Number(btn.dataset.copyTo));
+      });
+    });
+
+    document.querySelectorAll('[data-split-struct]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        splitSingleFolderByStructure(state.splitCount > 1 ? state.splitCount : 3);
+      });
+    });
+
+    el.panePills.forEach(pill => {
+      pill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openFolderManagerModal();
+      });
+    });
+
+    // --- Split-Screen Folder Manager Modal ---
+    function openFolderManagerModal() {
+      renderFolderManagerCards();
+      el.folderModal.classList.add('open');
+    }
+
+    function renderFolderManagerCards() {
+      const p0Count = state.panePools[0].items.length;
+      el.slotCardsContainer.innerHTML = state.panePools.map((pool, idx) => `
+        <div class="slot-card">
+          <div class="slot-card-top">
+            <span>Pane ${idx + 1}: ${pool.label}</span>
+            <span>${pool.items.length} imgs</span>
+          </div>
+          <div class="slot-card-meta">
+            ${pool.items.length > 0 ? `Loaded • ${pool.label}` : 'Empty slot (tap Folder or Photos below)'}
+          </div>
+          <div class="slot-actions">
+            <button class="slot-btn primary" data-mgr-folder="${idx}">📁 Set Folder</button>
+            <button class="slot-btn" data-mgr-add="${idx}">+ Add Photos</button>
+            ${idx > 0 && p0Count > 0 ? `<button class="slot-btn" data-mgr-mirror="${idx}">= Same as Pane 1</button>` : ''}
+            ${idx === 0 && p0Count > 0 ? `<button class="slot-btn" data-mgr-broadcast="1">= Apply to All 3</button>` : ''}
+            ${idx === 0 && p0Count >= 2 ? `<button class="slot-btn accent-outline" data-mgr-struct2="1">🌳 Split → 2 Panes</button>` : ''}
+            ${idx === 0 && p0Count >= 2 ? `<button class="slot-btn accent-outline" data-mgr-struct3="1">🌳 Split → 3 Panes</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      el.slotCardsContainer.querySelectorAll('[data-mgr-folder]').forEach(b => {
+        b.addEventListener('click', () => triggerPickerForPane(Number(b.dataset.mgrFolder), true, true, 0));
+      });
+      el.slotCardsContainer.querySelectorAll('[data-mgr-add]').forEach(b => {
+        b.addEventListener('click', () => triggerPickerForPane(Number(b.dataset.mgrAdd), false, false, 0));
+      });
+      el.slotCardsContainer.querySelectorAll('[data-mgr-mirror]').forEach(b => {
+        b.addEventListener('click', () => copyPanePool(0, Number(b.dataset.mgrMirror)));
+      });
+      el.slotCardsContainer.querySelectorAll('[data-mgr-broadcast]').forEach(b => {
+        b.addEventListener('click', () => {
+          copyPanePool(0, 1);
+          copyPanePool(0, 2);
+          if (state.splitCount === 1) setSplitLayout(3);
+        });
+      });
+      el.slotCardsContainer.querySelectorAll('[data-mgr-struct2]').forEach(b => {
+        b.addEventListener('click', () => {
+          splitSingleFolderByStructure(2);
+        });
+      });
+      el.slotCardsContainer.querySelectorAll('[data-mgr-struct3]').forEach(b => {
+        b.addEventListener('click', () => {
+          splitSingleFolderByStructure(3);
+        });
+      });
+    }
+
+    el.btnFolderManager.addEventListener('click', openFolderManagerModal);
+    el.closeFolderModal.addEventListener('click', () => el.folderModal.classList.remove('open'));
+
+    // --- Instant Visual & Semiotic Analysis Engine ---
+    function analyzeDrawableFull(imgSource) {
+      analysisCtx.clearRect(0, 0, 64, 64);
+      analysisCtx.drawImage(imgSource, 0, 0, 64, 64);
+
+      const { data } = analysisCtx.getImageData(0, 0, 64, 64);
+      const colorBuckets = new Map();
+      const step = 24;
+
+      let totalPixels = 0;
+      let sumLum = 0, sumLumSq = 0, sumSat = 0;
+      let warmCount = 0, coolCount = 0;
+      let centerLumSum = 0, centerCount = 0;
+      let edgeLumSum = 0, edgeCount = 0;
+
+      let maxSalience = -1;
+      let anchorX = 0.5, anchorY = 0.5;
+
+      for (let y = 0; y < 64; y++) {
+        for (let x = 0; x < 64; x++) {
+          const i = (y * 64 + x) * 4;
+          if (data[i + 3] < 128) continue;
+
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const qr = Math.min(255, Math.round(r / step) * step);
+          const qg = Math.min(255, Math.round(g / step) * step);
+          const qb = Math.min(255, Math.round(b / step) * step);
+          const key = `${qr},${qg},${qb}`;
+          colorBuckets.set(key, (colorBuckets.get(key) || 0) + 1);
+
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          const max = Math.max(r, g, b) / 255;
+          const min = Math.min(r, g, b) / 255;
+          const sat = max === 0 ? 0 : (max - min) / max;
+
+          const salience = lum * 0.65 + sat * 0.35;
+          if (salience > maxSalience) {
+            maxSalience = salience;
+            anchorX = x / 63;
+            anchorY = y / 63;
+          }
+
+          sumLum += lum;
+          sumLumSq += lum * lum;
+          sumSat += sat;
+          totalPixels++;
+
+          if (sat > 0.12) {
+            if (r >= b) warmCount++;
+            else coolCount++;
+          }
+
+          if (x >= 16 && x < 48 && y >= 16 && y < 48) {
+            centerLumSum += lum;
+            centerCount++;
+          } else {
+            edgeLumSum += lum;
+            edgeCount++;
+          }
+        }
+      }
+
+      if (totalPixels === 0) return { top10: [], glyphs: null, anchor: { x: 0.5, y: 0.5 } };
+
+      const top10 = Array.from(colorBuckets.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10)
+        .map(([rgb, count]) => {
+          const [r, g, b] = rgb.split(',').map(Number);
+          const pct = (count / totalPixels) * 100;
+          return {
+            rgb,
+            hex: rgbToHex(rgb),
+            pct: Number(pct.toFixed(1)),
+            group: rgbToColorGroup(r, g, b)
+          };
+        });
+
+      const avgLum = sumLum / totalPixels;
+      const contrastStd = Math.sqrt(Math.max(0, (sumLumSq / totalPixels) - (avgLum * avgLum)));
+      const avgSat = sumSat / totalPixels;
+
+      const tempTotal = (warmCount + coolCount) || 1;
+      const warmPct = Math.round((warmCount / tempTotal) * 100);
+      const coolPct = 100 - warmPct;
+
+      const centerAvg = centerCount ? centerLumSum / centerCount : avgLum;
+      const edgeAvg = edgeCount ? edgeLumSum / edgeCount : avgLum;
+      const focalDelta = centerAvg - edgeAvg;
+
+      let mood = {
+        icon: '🎭',
+        code: 'NOIR',
+        lookupTitle: '🎭 NOIR • Low Key & Restrained Chroma',
+        lookupText: 'Muted saturation paired with deep shadow triggers analytical focus, isolation, or psychological tension—classic in detective frames, dark portraits, and moody album art.'
+      };
+      if (avgSat >= 0.42 && avgLum >= 0.48) {
+        mood = {
+          icon: '☀️',
+          code: 'HEROIC',
+          lookupTitle: '☀️ HEROIC • High Arousal & Open Luminance',
+          lookupText: 'Vivid saturation and bright lighting project optimism, charisma, and instant shelf/thumbnail readability (shonen protagonists, pop covers, collector toys).'
+        };
+      } else if (avgSat >= 0.38 && avgLum < 0.48) {
+        mood = {
+          icon: '🔥',
+          code: 'MYTHIC',
+          lookupTitle: '🔥 MYTHIC • High Saturation in Deep Shadow',
+          lookupText: 'Rich pigments anchored in shadow signal power, obsession, or high-stakes conflict—frequently used for rare TCG foils, anti-heroes, and dramatic rock/synth covers.'
+        };
+      } else if (avgSat < 0.38 && avgLum >= 0.55) {
+        mood = {
+          icon: '🌙',
+          code: 'ETHEREAL',
+          lookupTitle: '🌙 ETHEREAL • Soft Chroma & Airy Brightness',
+          lookupText: 'Softened saturation and high key value evoke nostalgia, innocence, or dreamlike reflection (slice-of-life anime scenes, ambient/indie sleeves).'
+        };
+      }
+
+      let focus = {
+        icon: '❖',
+        code: 'SPREAD',
+        lookupTitle: '❖ SPREAD • All-Over Distributed Balance',
+        lookupText: 'Even luminance across core and edges encourages holistic eye scanning across ensemble scenes, full-art cards, or textured patterns.'
+      };
+      if (focalDelta > 0.08) {
+        focus = {
+          icon: '◎',
+          code: 'CENTER',
+          lookupTitle: `◎ CENTER • Spotlight Isolation (+${Math.round(focalDelta * 100)}% Core)`,
+          lookupText: 'Higher brightness in the inner 50% locks viewer fixation directly onto a central face, character silhouette, toy figure, or card emblem.'
+        };
+      } else if (focalDelta < -0.08) {
+        focus = {
+          icon: '回',
+          code: 'FRAME',
+          lookupTitle: `回 FRAME • Edge Vignette (+${Math.round(Math.abs(focalDelta) * 100)}% Border)`,
+          lookupText: 'Brighter outer perimeter pushes attention outward toward environmental world-building, card borders, or cover typography.'
+        };
+      }
+
+      const contrastPct = Math.round(contrastStd * 100);
+      let contrast = {
+        icon: '○',
+        code: 'FLAT',
+        lookupTitle: `○ FLAT • Graphic / Cel-Shaded (${contrastPct}% Spread)`,
+        lookupText: 'Compressed tonal range relies on hue boundaries rather than heavy shadow—characteristic of cel-shaded animation and minimalist graphic design.'
+      };
+      if (contrastStd > 0.27) {
+        contrast = {
+          icon: '◐',
+          code: 'CHIARO',
+          lookupTitle: `◐ CHIARO • Chiaroscuro High Contrast (${contrastPct}% Spread)`,
+          lookupText: 'Sharp light-to-dark separation creates sculptural depth, urgency, and strong silhouette readability even at tiny thumbnail scales.'
+        };
+      } else if (contrastStd > 0.17) {
+        contrast = {
+          icon: '◑',
+          code: 'STUDIO',
+          lookupTitle: `◑ STUDIO • Balanced Editorial Lighting (${contrastPct}% Spread)`,
+          lookupText: 'Controlled tonal steps preserve mid-tone facial expressions and surface textures without harsh shadow clipping.'
+        };
+      }
+
+      let harmony = {
+        icon: '•',
+        code: 'MONO',
+        lookupTitle: '• MONOCHROMATIC • Single-Hue Dominance',
+        lookupText: 'Concentrates energy inside one color family, creating unified atmosphere and psychological immersion.'
+      };
+      const chromas = top10.filter(c => !['Black / Dark', 'White / Light', 'Grey'].includes(c.group));
+      if (chromas.length >= 2) {
+        const [r1, g1, b1] = chromas[0].rgb.split(',').map(Number);
+        const [r2, g2, b2] = chromas[1].rgb.split(',').map(Number);
+        const h1 = rgbToHsl(r1, g1, b1).h;
+        const h2 = rgbToHsl(r2, g2, b2).h;
+        const diff = Math.min(Math.abs(h1 - h2), 360 - Math.abs(h1 - h2));
+        if (diff >= 145) {
+          harmony = {
+            icon: '—',
+            code: 'COMPLEM',
+            lookupTitle: `— COMPLEMENTARY • Opposing Hue Tension (${Math.round(diff)}°)`,
+            lookupText: 'Pairs opposite hues on the color wheel (e.g., teal/orange or red/cyan) to maximize figure-ground separation and dramatic clash.'
+          };
+        } else if (diff >= 95) {
+          harmony = {
+            icon: '△',
+            code: 'TRIAD',
+            lookupTitle: `△ TRIADIC • Three-Point Chromatic Energy (${Math.round(diff)}°)`,
+            lookupText: 'Spreads hues across wide angles of the wheel—producing vibrant, playful, high-energy palettes common in toys, arcade games, and pop covers.'
+          };
+        } else if (diff >= 25) {
+          harmony = {
+            icon: '⌒',
+            code: 'ANALOG',
+            lookupTitle: `⌒ ANALOGOUS • Adjacent Hue Harmony (${Math.round(diff)}°)`,
+            lookupText: 'Blends neighboring hues on the color wheel for seamless emotional flow and cohesive world-building.'
+          };
+        }
+      }
+
+      return {
+        top10,
+        anchor: { x: anchorX, y: anchorY },
+        glyphs: { mood, focus, contrast, harmony, warmPct, coolPct, contrastPct }
+      };
+    }
+
+    // --- Record Co-Occurrence & Per-Folder Extended Statistics ---
+    function getCombinations(arr, k) {
+      const result = [];
+      function helper(start, combo) {
+        if (combo.length === k) {
+          result.push([...combo]);
+          return;
+        }
+        for (let i = start; i <= arr.length - (k - combo.length); i++) {
+          combo.push(arr[i]);
+          helper(i + 1, combo);
+          combo.pop();
+        }
+      }
+      helper(0, []);
+      return result;
+    }
+
+    function recordFrameTelemetry(paneIdx, analysis) {
+      if (!analysis || !analysis.top10 || analysis.top10.length === 0) return;
+
+      const pool = state.panePools[paneIdx];
+      const folderKey = `pane_${paneIdx}_${pool.label}`;
+      if (!state.folderTelemetry[folderKey]) {
+        state.folderTelemetry[folderKey] = createEmptyFolderTelemetry(pool.label);
+      }
+      const fStats = state.folderTelemetry[folderKey];
+      fStats.framesCount++;
+
+      // Accumulate Top 10 color weights globally & per folder
+      analysis.top10.forEach(c => {
+        state.sessionColorTotals[c.group] = (state.sessionColorTotals[c.group] || 0) + c.pct;
+        fStats.colorTotals[c.group] = (fStats.colorTotals[c.group] || 0) + c.pct;
+      });
+
+      // Extract distinct significant color groups in this frame (prefer chromatic; fallback to top groups)
+      const top5Groups = Array.from(new Set(analysis.top10.slice(0, 5).map(c => c.group)));
+      const chromaticGroups = top5Groups.filter(g => !['Black / Dark', 'White / Light', 'Grey'].includes(g));
+      const activeGroups = (chromaticGroups.length >= 2 ? chromaticGroups : top5Groups).slice(0, 4).sort();
+
+      // Record 2-color pairs
+      if (activeGroups.length >= 2) {
+        getCombinations(activeGroups, 2).forEach(pair => {
+          const key = pair.join(' + ');
+          state.globalPairCounts[key] = (state.globalPairCounts[key] || 0) + 1;
+          fStats.pairCounts[key] = (fStats.pairCounts[key] || 0) + 1;
+        });
+      }
+
+      // Record 3-color triads
+      if (activeGroups.length >= 3) {
+        getCombinations(activeGroups, 3).forEach(triad => {
+          const key = triad.join(' + ');
+          state.globalTriadCounts[key] = (state.globalTriadCounts[key] || 0) + 1;
+          fStats.triadCounts[key] = (fStats.triadCounts[key] || 0) + 1;
+        });
+      }
+
+      // Record 4-color quartets
+      if (activeGroups.length >= 4) {
+        const key = activeGroups.slice(0, 4).join(' + ');
+        state.globalQuadCounts[key] = (state.globalQuadCounts[key] || 0) + 1;
+        fStats.quadCounts[key] = (fStats.quadCounts[key] || 0) + 1;
+      }
+
+      // Record Mood, Thermal & Contrast signatures per folder
+      if (analysis.glyphs) {
+        const mCode = analysis.glyphs.mood.code;
+        fStats.moodCounts[mCode] = (fStats.moodCounts[mCode] || 0) + 1;
+        fStats.warmSum += analysis.glyphs.warmPct;
+        fStats.contrastSum += analysis.glyphs.contrastPct;
+      }
+    }
+
+    function renderBottomVisualHud(analysis) {
+      if (!analysis?.glyphs) return;
+      const g = analysis.glyphs;
+      el.visualHudBar.style.display = 'flex';
+      el.hudMoodIcon.textContent = g.mood.icon;
+      el.hudMoodCode.textContent = g.mood.code;
+      el.hudWarmFill.style.width = `${g.warmPct}%`;
+      el.hudCoolFill.style.width = `${g.coolPct}%`;
+      el.hudFocusIcon.textContent = g.focus.icon;
+      el.hudFocusCode.textContent = g.focus.code;
+      el.hudContrastIcon.textContent = g.contrast.icon;
+      el.hudContrastCode.textContent = g.contrast.code;
+    }
+
+    el.visualHudBar.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-lookup]');
+      const key = target ? target.dataset.lookup : 'mood';
+      state.selectedLookupKey = key === 'thermal' ? 'mood' : key;
+      state.activeStatsTab = 'glyphs';
+      el.btnToggleStats.style.display = 'inline-block';
+      toggleStatsDrawer(true);
+    });
+
+    function renderColorBar(top4) {
+      el.colorBar.style.display = 'grid';
+      el.colorBar.innerHTML = top4.map(c => `
+        <div class="color-item" title="${c.group} (${c.hex})">
+          <span class="color-swatch" style="background-color: rgb(${c.rgb});"></span>
+          <span class="color-pct">${c.pct.toFixed(1)}%</span>
+        </div>
+      `).join('');
+    }
+
+    async function ensureItemAnalyzed(item) {
+      if (item.top10) return item;
+      const tempUrl = URL.createObjectURL(item.file);
+      try {
+        const img = new Image();
+        img.src = tempUrl;
+        await img.decode();
+        const analysis = analyzeDrawableFull(img);
+        item.top10 = analysis.top10;
+        const top4 = analysis.top10.slice(0, 4);
+        const chromatic = top4.find(c => !['Black / Dark', 'White / Light', 'Grey'].includes(c.group));
+        item.dominantGroup = chromatic ? chromatic.group : (top4[0]?.group || 'Grey');
+      } catch (err) {
+        item.top10 = [];
+        item.dominantGroup = 'Grey';
+      } finally {
+        URL.revokeObjectURL(tempUrl);
+      }
+      return item;
+    }
+
+    // --- Rendering into Split Panes ---
+    function renderPaneItem(paneIdx, itemIdx, recordSlideshowStats = false) {
+      const pool = state.panePools[paneIdx];
+      if (!pool || pool.items.length === 0) return;
+
+      el.panes[paneIdx].classList.remove('pane-darkened');
+      if (state.paneUrls[paneIdx]) URL.revokeObjectURL(state.paneUrls[paneIdx]);
+
+      pool.currentIdx = itemIdx;
+      const item = pool.items[itemIdx];
+      const url = URL.createObjectURL(item.file);
+      state.paneUrls[paneIdx] = url;
+
+      const imgEl = el.paneImgs[paneIdx];
+      imgEl.onload = () => {
+        const analysis = analyzeDrawableFull(imgEl);
+        item.top10 = analysis.top10;
+        state.paneAnalyses[paneIdx] = analysis;
+
+        const top4 = analysis.top10.slice(0, 4);
+        const chromatic = top4.find(c => !['Black / Dark', 'White / Light', 'Grey'].includes(c.group));
+        item.dominantGroup = chromatic ? chromatic.group : (top4[0]?.group || 'Grey');
+
+        if (paneIdx === state.focusedPane) {
+          renderBottomVisualHud(analysis);
+          renderColorBar(top4);
+          applyStudioBackground();
+        }
+
+        drawCritiqueOverlay(paneIdx);
+
+        if (recordSlideshowStats && state.isPlaying) {
+          state.slidesShownCount++;
+          recordFrameTelemetry(paneIdx, analysis);
+        }
+
+        if (el.statsDrawer.classList.contains('open')) renderStatsDrawerContent();
+      };
+
+      imgEl.src = url;
+    }
+
+    function darkenPane(paneIdx) {
+      el.panes[paneIdx].classList.add('pane-darkened');
+      const canvas = el.paneOverlays[paneIdx];
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      if (state.focusedPane === paneIdx) {
+        for (let i = 0; i < state.splitCount; i++) {
+          if (!el.panes[i].classList.contains('pane-darkened') && state.panePools[i].items.length > 0) {
+            setFocusedPane(i);
+            break;
+          }
+        }
+      }
+    }
+
+    function advanceSinglePane(paneIdx, recordStats = false) {
+      const pool = state.panePools[paneIdx];
+      if (!pool || pool.items.length === 0) return;
+
+      let nextIdx;
+      if (state.slideOrder === 'folder' || state.slideOrder === 'pipeline') {
+        nextIdx = (pool.currentIdx + 1) % pool.items.length;
+      } else {
+        do {
+          nextIdx = Math.floor(Math.random() * pool.items.length);
+        } while (pool.items.length > 1 && nextIdx === pool.currentIdx);
+      }
+      renderPaneItem(paneIdx, nextIdx, recordStats);
+    }
+
+    function advanceAllActivePanes() {
+      resetZoom();
+      for (let p = 0; p < state.splitCount; p++) {
+        advanceSinglePane(p, false);
+      }
+    }
+
+    el.btnNextAll.addEventListener('click', advanceAllActivePanes);
+
+    // --- Slideshow Configuration UI ---
+    function setupPillGroup(containerId, dataAttr, onSelect) {
+      const container = document.getElementById(containerId);
+      container.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pill');
+        if (!btn) return;
+        container.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+        btn.classList.add('selected');
+        onSelect(btn.dataset[dataAttr]);
+      });
+    }
+
+    setupPillGroup('modalSplitPills', 'split', (val) => setSplitLayout(Number(val)));
+    setupPillGroup('timePills', 'sec', (val) => state.slideSec = parseFloat(val));
+    setupPillGroup('orderPills', 'order', (val) => state.slideOrder = val);
+    setupPillGroup('syncPills', 'sync', (val) => state.slideSyncMode = val);
+    setupPillGroup('colorFilterPills', 'color', (val) => state.slideColorFilter = val);
+
+    el.btnSlideshow.addEventListener('click', () => {
+      el.scanStatus.style.display = 'none';
+      el.configModal.classList.add('open');
+    });
+
+    el.closeConfig.addEventListener('click', () => el.configModal.classList.remove('open'));
+
+    function setSlideshowToolbar(active) {
+      el.btnNextAll.style.display = active ? 'none' : 'flex';
+      el.btnSlideshow.style.display = active ? 'none' : 'flex';
+      el.btnFolderManager.style.display = active ? 'none' : 'flex';
+
+      el.btnPauseResume.style.display = active ? 'flex' : 'none';
+      el.btnNextSlide.style.display = active ? 'flex' : 'none';
+      el.btnStopSlide.style.display = active ? 'flex' : 'none';
+    }
+
+    // --- Load Next Wave of Subfolders in Sequential Pipeline ---
+    async function loadNextPipelineWave(announceTransition = false) {
+      if (state.pipelineCursor >= state.pipelineBuckets.length) return false;
+
+      const prevNames = [...state.pipelineActiveNames];
+      const nextNames = [];
+      const builtQueues = [[], [], []];
+
+      for (let p = 0; p < state.splitCount; p++) {
+        if (state.pipelineCursor < state.pipelineBuckets.length) {
+          const bucket = state.pipelineBuckets[state.pipelineCursor++];
+          state.panePools[p] = {
+            label: bucket.name,
+            items: bucket.items,
+            currentIdx: -1
+          };
+          nextNames.push(bucket.name);
+
+          let indices = bucket.items.map((_, i) => i);
+          if (state.slideColorFilter !== 'All') {
+            const matched = [];
+            for (let i = 0; i < indices.length; i++) {
+              const item = await ensureItemAnalyzed(bucket.items[indices[i]]);
+              if (item.dominantGroup === state.slideColorFilter) matched.push(indices[i]);
+            }
+            indices = matched;
+          }
+          builtQueues[p] = indices;
+        } else {
+          state.panePools[p] = { label: `Main Char ${p + 1}`, items: [], currentIdx: -1 };
+          builtQueues[p] = [];
+        }
+      }
+
+      syncPaneEmptyCards();
+      clearPaneDarkenedState();
+
+      for (let p = 0; p < state.splitCount; p++) {
+        if (builtQueues[p].length === 0) darkenPane(p);
+      }
+
+      const activeLengths = builtQueues.slice(0, state.splitCount).map(q => q.length).filter(len => len > 0);
+      if (activeLengths.length === 0) {
+        return loadNextPipelineWave(announceTransition);
+      }
+
+      state.paneQueues = builtQueues;
+      state.slideStep = 0;
+      state.maxSteps = state.slideSyncMode === 'stop'
+        ? Math.min(...activeLengths)
+        : Math.max(...activeLengths);
+      state.pipelineActiveNames = nextNames;
+
+      if (announceTransition && prevNames.length > 0 && nextNames.length > 0) {
+        const doneLabel = prevNames.join(', ');
+        const nextLabel = nextNames.join(', ');
+        showPipelineMessage(`Folder: ${doneLabel} is done. Now starting folder: ${nextLabel}`);
+      }
+
+      return true;
+    }
+
+    // --- Synchronized Multi-Folder & Pipeline Split-Diashow ---
+    el.btnStartSlideshow.addEventListener('click', async () => {
+      el.btnStartSlideshow.disabled = true;
+
+      if (state.slideOrder === 'pipeline') {
+        const buckets = [];
+        state.panePools.forEach(pool => {
+          if (pool.items.length === 0) return;
+          const sub = extractSubfolderBuckets(pool.items, pool.label);
+          buckets.push(...sub);
+        });
+
+        if (buckets.length === 0) {
+          el.btnStartSlideshow.disabled = false;
+          el.scanStatus.style.display = 'block';
+          el.scanStatus.textContent = 'Load a folder with subfolders first.';
+          return;
+        }
+
+        state.pipelineBuckets = buckets;
+        state.pipelineCursor = 0;
+        state.pipelineActiveNames = [];
+
+        if (state.slideColorFilter !== 'All') {
+          el.scanStatus.style.display = 'block';
+          el.scanStatus.textContent = `Scanning ${buckets.length} folders for ${state.slideColorFilter}...`;
+        }
+
+        const loaded = await loadNextPipelineWave(false);
+        el.btnStartSlideshow.disabled = false;
+
+        if (!loaded) {
+          el.scanStatus.style.display = 'block';
+          el.scanStatus.textContent = `0 matching images found across pipeline folders.`;
+          return;
+        }
+
+        el.configModal.classList.remove('open');
+        startSlideshow(true);
+        return;
+      }
+
+      // Standard Per-Pane Diashow (Random or Sequential)
+      state.pipelineBuckets = [];
+      const builtQueues = [[], [], []];
+
+      for (let p = 0; p < state.splitCount; p++) {
+        const pool = state.panePools[p];
+        if (pool.items.length === 0) continue;
+
+        let indices = pool.items.map((_, i) => i);
+
+        if (state.slideColorFilter !== 'All') {
+          el.scanStatus.style.display = 'block';
+          el.scanStatus.textContent = `Scanning ${pool.label} (${indices.length} imgs)...`;
+          const matched = [];
+          for (let i = 0; i < indices.length; i++) {
+            const item = await ensureItemAnalyzed(pool.items[indices[i]]);
+            if (item.dominantGroup === state.slideColorFilter) matched.push(indices[i]);
+          }
+          indices = matched;
+        }
+
+        if (state.slideOrder === 'folder') {
+          indices.sort((a, b) => pool.items[a].path.localeCompare(pool.items[b].path, undefined, { numeric: true }));
+        } else {
+          for (let i = indices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indices[i], indices[j]] = [indices[j], indices[i]];
+          }
+        }
+
+        builtQueues[p] = indices;
+      }
+
+      el.btnStartSlideshow.disabled = false;
+
+      const activeLengths = builtQueues.slice(0, state.splitCount).map(q => q.length).filter(len => len > 0);
+      if (activeLengths.length === 0) {
+        el.scanStatus.style.display = 'block';
+        el.scanStatus.textContent = `0 matching images found across active split panes.`;
+        return;
+      }
+
+      state.paneQueues = builtQueues;
+      state.slideStep = 0;
+      state.maxSteps = state.slideSyncMode === 'stop'
+        ? Math.min(...activeLengths)
+        : Math.max(...activeLengths);
+
+      el.configModal.classList.remove('open');
+      startSlideshow(false);
+    });
+
+    function startSlideshow(isPipeline = false) {
+      state.isPlaying = true;
+      state.isPaused = false;
+      state.slidesShownCount = 0;
+      state.sessionColorTotals = {};
+      state.globalPairCounts = {};
+      state.globalTriadCounts = {};
+      state.globalQuadCounts = {};
+      state.folderTelemetry = {};
+      state.activeStatsTab = 'show';
+
+      if (!isPipeline) clearPaneDarkenedState();
+      toggleStatsDrawer(false);
+      el.btnToggleStats.style.display = 'none';
+      updatePauseButtonUI(false);
+      setSlideshowToolbar(true);
+
+      if (isPipeline && state.pipelineActiveNames.length > 0) {
+        showPipelineMessage(`Now starting folder: ${state.pipelineActiveNames.join(', ')}`);
+      }
+
+      advanceSlide();
+    }
+
+    function scheduleSlideCountdown(durationMs) {
+      clearInterval(state.progressTimer);
+      clearTimeout(state.slideTimer);
+
+      const totalMs = state.slideSec * 1000;
+      const alreadyElapsed = totalMs - durationMs;
+      state.remainingMs = durationMs;
+      state.slideStartTime = performance.now();
+
+      state.progressTimer = setInterval(() => {
+        if (state.isPaused) return;
+        const elapsedSinceResume = performance.now() - state.slideStartTime;
+        const pct = Math.min(100, ((alreadyElapsed + elapsedSinceResume) / totalMs) * 100);
+        el.slideProgress.style.width = `${pct}%`;
+      }, 50);
+
+      state.slideTimer = setTimeout(advanceSlide, durationMs);
+    }
+
+    async function advanceSlide() {
+      if (!state.isPlaying) return;
+
+      if (state.slideStep >= state.maxSteps) {
+        if (state.slideOrder === 'pipeline' && state.pipelineCursor < state.pipelineBuckets.length) {
+          const hasNext = await loadNextPipelineWave(true);
+          if (!hasNext) {
+            stopSlideshow(true);
+            return;
+          }
+        } else {
+          stopSlideshow(true);
+          return;
+        }
+      }
+
+      resetZoom();
+      for (let p = 0; p < state.splitCount; p++) {
+        const q = state.paneQueues[p];
+        if (q.length === 0) continue;
+
+        if (state.slideSyncMode === 'dark' && state.slideStep >= q.length) {
+          darkenPane(p);
+        } else {
+          const itemIdx = q[state.slideStep % q.length];
+          renderPaneItem(p, itemIdx, true);
+        }
+      }
+
+      state.slideStep++;
+      const fullDurationMs = state.slideSec * 1000;
+      el.slideProgress.style.width = '0%';
+
+      if (state.isPaused) state.remainingMs = fullDurationMs;
+      else scheduleSlideCountdown(fullDurationMs);
+    }
+
+    function updatePauseButtonUI(paused) {
+      el.slideProgress.classList.toggle('paused', paused);
+      if (paused) {
+        el.btnPauseResume.textContent = '▶ Resume';
+        el.btnPauseResume.classList.remove('pause-mode');
+        el.btnPauseResume.classList.add('resume-mode');
+        if (state.slidesShownCount > 0) el.btnToggleStats.style.display = 'inline-block';
+      } else {
+        el.btnPauseResume.textContent = '⏸ Pause';
+        el.btnPauseResume.classList.remove('resume-mode');
+        el.btnPauseResume.classList.add('pause-mode');
+        el.btnToggleStats.style.display = 'none';
+        toggleStatsDrawer(false);
+      }
+    }
+
+    el.btnPauseResume.addEventListener('click', () => {
+      if (!state.isPlaying) return;
+      if (!state.isPaused) {
+        state.isPaused = true;
+        clearTimeout(state.slideTimer);
+        clearInterval(state.progressTimer);
+        const elapsed = performance.now() - state.slideStartTime;
+        state.remainingMs = Math.max(150, state.remainingMs - elapsed);
+        updatePauseButtonUI(true);
+      } else {
+        state.isPaused = false;
+        updatePauseButtonUI(false);
+        scheduleSlideCountdown(state.remainingMs);
+      }
+    });
+
+    el.btnNextSlide.addEventListener('click', () => {
+      if (state.isPlaying) advanceSlide();
+    });
+
+    el.btnStopSlide.addEventListener('click', () => {
+      if (state.isPlaying) stopSlideshow(true);
+    });
+
+    function stopSlideshow(showStatistics) {
+      state.isPlaying = false;
+      state.isPaused = false;
+      clearTimeout(state.slideTimer);
+      clearInterval(state.progressTimer);
+      el.slideProgress.style.width = '0%';
+      el.slideProgress.classList.remove('paused');
+
+      setSlideshowToolbar(false);
+
+      if (showStatistics && state.slidesShownCount > 0) {
+        state.activeStatsTab = 'show';
+        el.btnToggleStats.style.display = 'inline-block';
+        toggleStatsDrawer(true);
+      }
+    }
+
+    // --- Helper to Render Color Combo Badges ---
+    function renderComboList(countsMap, totalFrames, limit = 5) {
+      const sorted = Object.entries(countsMap)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, limit);
+      if (sorted.length === 0) return '<div style="font-size:0.72rem; color:var(--text-muted);">Not enough multi-color frames yet.</div>';
+
+      const denom = Math.max(1, totalFrames);
+      return sorted.map(([comboStr, count]) => {
+        const groups = comboStr.split(' + ');
+        const pct = Math.min(100, Math.round((count / denom) * 100));
+        const chips = groups.map(g => {
+          const sw = COLOR_GROUP_SWATCHES[g] || '#888';
+          return `<span class="combo-pill-chip"><span class="color-swatch" style="width:9px;height:9px;background:${sw}"></span>${g}</span>`;
+        }).join('');
+        return `
+          <div class="combo-row">
+            <div class="combo-swatches">${chips}</div>
+            <span>${count}× (${pct}%)</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- 5-Tab Visual Matrix & Extended Stats Sheet ---
+    document.querySelectorAll('.stats-tab').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => {
+        state.activeStatsTab = tabBtn.dataset.tab;
+        renderStatsDrawerContent();
+      });
+    });
+
+    function toggleStatsDrawer(open) {
+      if (open) renderStatsDrawerContent();
+      el.statsDrawer.classList.toggle('open', open);
+      el.viewport.classList.toggle('stats-open', open);
+    }
+
+    function renderStatsDrawerContent() {
+      document.querySelectorAll('.stats-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === state.activeStatsTab);
+      });
+
+      const activeAnalysis = state.paneAnalyses[state.focusedPane];
+
+      if (state.activeStatsTab === 'show') {
+        const entries = Object.entries(state.sessionColorTotals);
+        if (entries.length === 0) {
+          el.statsList.innerHTML = `<div class="lookup-box"><strong>No Diashow Recorded Yet</strong>Start a Split Diashow to accumulate top 10 color groups across all panes.</div>`;
+          return;
+        }
+        const grandTotal = entries.reduce((sum, [, val]) => sum + val, 0) || 1;
+        const top10Show = entries
+          .map(([group, weight]) => ({ group, share: (weight / grandTotal) * 100 }))
+          .sort((a, b) => b.share - a.share)
+          .slice(0, 10);
+
+        el.statsList.innerHTML = top10Show.map((item, idx) => {
+          const swatch = COLOR_GROUP_SWATCHES[item.group] || '#888';
+          return `
+            <div class="stat-row">
+              <div class="stat-row-top">
+                <span class="stat-label"><span class="color-swatch" style="background:${swatch}"></span>${idx + 1}. ${item.group}</span>
+                <span>${item.share.toFixed(1)}%</span>
+              </div>
+              <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${item.share}%; background:${swatch};"></div></div>
+            </div>
+          `;
+        }).join('');
+
+      } else if (state.activeStatsTab === 'extended') {
+        const folderEntries = Object.entries(state.folderTelemetry).filter(([, f]) => f.framesCount > 0);
+        if (folderEntries.length === 0) {
+          el.statsList.innerHTML = `<div class="lookup-box"><strong>Extended Stats Sheet Empty</strong>Run a Split Diashow or Folder Pipeline to generate per-folder Top 10 palettes, color co-occurrence pairs/triads, and mood signatures.</div>`;
+          return;
+        }
+
+        // Section 1: Global Color Co-Occurrence (Pairs + Triads/Quartets)
+        const globalCoOccurrenceHtml = `
+          <div class="ext-section-card">
+            <div class="ext-card-header">
+              <span style="font-size:0.82rem; font-weight:700; color:#93c5fd;">🔗 Color Co-Occurrence (Together in Same Frame)</span>
+              <span class="ext-badge-count">${state.slidesShownCount} frames</span>
+            </div>
+            <div class="ext-sub-title">Most Frequent 2-Color Pairs</div>
+            ${renderComboList(state.globalPairCounts, state.slidesShownCount, 5)}
+            <div class="ext-sub-title" style="margin-top:4px;">Most Frequent 3-Color Triads</div>
+            ${renderComboList(state.globalTriadCounts, state.slidesShownCount, 4)}
+            ${Object.keys(state.globalQuadCounts).length > 0 ? `
+              <div class="ext-sub-title" style="margin-top:4px;">Most Frequent 4-Color Palettes</div>
+              ${renderComboList(state.globalQuadCounts, state.slidesShownCount, 3)}
+            ` : ''}
+          </div>
+        `;
+
+        // Section 2: Per-Folder Top 10 + Editable Folder Name + Mood/Thermal/Pair Profile
+        const perFolderHtml = folderEntries.map(([fKey, fStats]) => {
+          const totalWeight = Object.values(fStats.colorTotals).reduce((a, b) => a + b, 0) || 1;
+          const top10Folder = Object.entries(fStats.colorTotals)
+            .map(([group, w]) => ({ group, share: (w / totalWeight) * 100 }))
+            .sort((a, b) => b.share - a.share)
+            .slice(0, 10);
+
+          const avgWarm = Math.round(fStats.warmSum / Math.max(1, fStats.framesCount));
+          const avgContrast = Math.round(fStats.contrastSum / Math.max(1, fStats.framesCount));
+          const topMoodEntry = Object.entries(fStats.moodCounts).sort((a, b) => b[1] - a[1])[0];
+          const topMoodLabel = topMoodEntry
+            ? `${topMoodEntry[0]} (${Math.round((topMoodEntry[1] / fStats.framesCount) * 100)}%)`
+            : 'N/A';
+
+          const barsHtml = top10Folder.map((item, idx) => {
+            const swatch = COLOR_GROUP_SWATCHES[item.group] || '#888';
+            return `
+              <div class="stat-row">
+                <div class="stat-row-top">
+                  <span class="stat-label"><span class="color-swatch" style="background:${swatch}"></span>${idx + 1}. ${item.group}</span>
+                  <span>${item.share.toFixed(1)}%</span>
+                </div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${item.share}%; background:${swatch};"></div></div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="ext-section-card">
+              <div class="ext-card-header">
+                <span style="font-size:0.85rem;">📁</span>
+                <input type="text" class="ext-folder-name-input" data-rename-folder="${fKey}" value="${fStats.name.replace(/"/g, '&quot;')}" title="Rename folder in report" />
+                <span class="ext-badge-count">${fStats.framesCount} imgs</span>
+              </div>
+
+              <div class="ext-kpi-grid">
+                <div class="ext-kpi-box">
+                  <div class="ext-kpi-val">${topMoodLabel}</div>
+                  <div class="ext-kpi-lbl">Dominant Mood</div>
+                </div>
+                <div class="ext-kpi-box">
+                  <div class="ext-kpi-val">${avgWarm}% / ${100 - avgWarm}%</div>
+                  <div class="ext-kpi-lbl">Warm / Cool</div>
+                </div>
+                <div class="ext-kpi-box">
+                  <div class="ext-kpi-val">${avgContrast}%</div>
+                  <div class="ext-kpi-lbl">Contrast Spread</div>
+                </div>
+              </div>
+
+              <div class="ext-sub-title">Top 2-Color Pairs in "${fStats.name}"</div>
+              ${renderComboList(fStats.pairCounts, fStats.framesCount, 3)}
+
+              <div class="ext-sub-title" style="margin-top:2px;">Top 10 Colors in "${fStats.name}"</div>
+              ${barsHtml}
+            </div>
+          `;
+        }).join('');
+
+        el.statsList.innerHTML = globalCoOccurrenceHtml + perFolderHtml;
+
+        // Bind live folder renaming on the Extended Sheet
+        el.statsList.querySelectorAll('[data-rename-folder]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const key = inp.dataset.renameFolder;
+            if (state.folderTelemetry[key]) {
+              state.folderTelemetry[key].name = inp.value.trim() || key;
+            }
+          });
+        });
+
+      } else if (state.activeStatsTab === 'image') {
+        const top10Img = activeAnalysis?.top10 || [];
+        el.statsList.innerHTML = top10Img.map((c, idx) => `
+          <div class="stat-row">
+            <div class="stat-row-top">
+              <span class="stat-label"><span class="color-swatch" style="background:rgb(${c.rgb})"></span>${idx + 1}. ${c.hex} (${c.group})</span>
+              <span>${c.pct.toFixed(1)}%</span>
+            </div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${c.pct}%; background:rgb(${c.rgb});"></div></div>
+          </div>
+        `).join('');
+
+      } else if (state.activeStatsTab === 'glyphs') {
+        const g = activeAnalysis?.glyphs;
+        if (!g) return;
+
+        const lookupMap = {
+          mood: { title: g.mood.lookupTitle, text: g.mood.lookupText },
+          harmony: { title: g.harmony.lookupTitle, text: g.harmony.lookupText },
+          focus: { title: g.focus.lookupTitle, text: g.focus.lookupText },
+          contrast: { title: g.contrast.lookupTitle, text: g.contrast.lookupText }
+        };
+        const activeLookup = lookupMap[state.selectedLookupKey] || lookupMap.mood;
+
+        el.statsList.innerHTML = `
+          <div class="glyph-grid">
+            <div class="glyph-tile ${state.selectedLookupKey === 'mood' ? 'selected' : ''}" data-tile="mood">
+              <div class="glyph-big">${g.mood.icon}</div>
+              <div class="glyph-tag">${g.mood.code}</div>
+              <div class="glyph-val">${g.warmPct}% W / ${g.coolPct}% C</div>
+            </div>
+            <div class="glyph-tile ${state.selectedLookupKey === 'harmony' ? 'selected' : ''}" data-tile="harmony">
+              <div class="glyph-big">${g.harmony.icon}</div>
+              <div class="glyph-tag">${g.harmony.code}</div>
+              <div class="glyph-val">COLOR WHEEL</div>
+            </div>
+            <div class="glyph-tile ${state.selectedLookupKey === 'focus' ? 'selected' : ''}" data-tile="focus">
+              <div class="glyph-big">${g.focus.icon}</div>
+              <div class="glyph-tag">${g.focus.code}</div>
+              <div class="glyph-val">FOCAL PULL</div>
+            </div>
+            <div class="glyph-tile ${state.selectedLookupKey === 'contrast' ? 'selected' : ''}" data-tile="contrast">
+              <div class="glyph-big">${g.contrast.icon}</div>
+              <div class="glyph-tag">${g.contrast.code}</div>
+              <div class="glyph-val">${g.contrastPct}% SPREAD</div>
+            </div>
+          </div>
+          <div class="lookup-box">
+            <strong>${activeLookup.title}</strong>
+            ${activeLookup.text}
+          </div>
+        `;
+
+        el.statsList.querySelectorAll('.glyph-tile').forEach(tile => {
+          tile.addEventListener('click', () => {
+            state.selectedLookupKey = tile.dataset.tile;
+            renderStatsDrawerContent();
+          });
+        });
+
+      } else if (state.activeStatsTab === 'glossary') {
+        el.statsList.innerHTML = SYMBOL_GLOSSARY.map(item => `
+          <div class="glossary-row">
+            <div class="glossary-sym">${item.sym}</div>
+            <div><strong>${item.title}</strong><br/>${item.desc}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // --- Export Extended Stats Sheet as CSV ---
+    el.btnExportExtendedCsv.addEventListener('click', () => {
+      const rows = [['Section', 'Folder Name', 'Rank', 'Color / Combination', 'Share or Count', 'Frames']];
+
+      Object.values(state.folderTelemetry).forEach(fStats => {
+        if (fStats.framesCount === 0) return;
+        const totalWeight = Object.values(fStats.colorTotals).reduce((a, b) => a + b, 0) || 1;
+        Object.entries(fStats.colorTotals)
+          .map(([group, w]) => ({ group, share: ((w / totalWeight) * 100).toFixed(1) + '%' }))
+          .sort((a, b) => parseFloat(b.share) - parseFloat(a.share))
+          .slice(0, 10)
+          .forEach((item, idx) => {
+            rows.push(['Folder Top 10', fStats.name, idx + 1, item.group, item.share, fStats.framesCount]);
+          });
+
+        Object.entries(fStats.pairCounts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .forEach(([pair, cnt], idx) => {
+            rows.push(['Folder Color Pairs', fStats.name, idx + 1, pair, `${cnt} frames`, fStats.framesCount]);
+          });
+      });
+
+      Object.entries(state.globalPairCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10)
+        .forEach(([pair, cnt], idx) => {
+          rows.push(['Global 2-Color Co-Occurrence', 'ALL FOLDERS', idx + 1, pair, `${cnt} frames`, state.slidesShownCount]);
+        });
+
+      Object.entries(state.globalTriadCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10)
+        .forEach(([triad, cnt], idx) => {
+          rows.push(['Global 3-Color Co-Occurrence', 'ALL FOLDERS', idx + 1, triad, `${cnt} frames`, state.slidesShownCount]);
+        });
+
+      const csvContent = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `visual-extended-stats-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    el.closeStats.addEventListener('click', () => toggleStatsDrawer(false));
+    el.btnToggleStats.addEventListener('click', () => {
+      const isOpen = el.statsDrawer.classList.contains('open');
+      toggleStatsDrawer(!isOpen);
+    });
+
+    // --- Zoom & Pan Mechanics ---
+    function updateTransform() {
+      el.paneImgs.forEach((img, idx) => {
+        if (idx === state.focusedPane) {
+          img.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+        } else {
+          img.style.transform = 'translate(0px, 0px) scale(1)';
+        }
+      });
+      el.btnZoom.classList.toggle('active', state.scale > 1);
+    }
+
+    function resetZoom() {
+      state.scale = 1;
+      state.panX = 0;
+      state.panY = 0;
+      updateTransform();
+    }
+
+    function toggleZoom() {
+      if (state.scale > 1) resetZoom();
+      else { state.scale = 2.5; updateTransform(); }
+    }
+
+    el.btnZoom.addEventListener('click', toggleZoom);
+
+    el.viewport.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      state.isDragging = true;
+      state.moved = false;
+      state.startX = e.clientX - state.panX;
+      state.startY = e.clientY - state.panY;
+      el.paneImgs[state.focusedPane].style.transition = 'none';
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!state.isDragging) return;
+      const dx = e.clientX - state.startX;
+      const dy = e.clientY - state.startY;
+      if (Math.abs(dx - state.panX) > 6 || Math.abs(dy - state.panY) > 6) state.moved = true;
+      if (state.scale > 1 && state.moved) {
+        state.panX = dx;
+        state.panY = dy;
+        updateTransform();
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!state.isDragging) return;
+      state.isDragging = false;
+      el.paneImgs[state.focusedPane].style.transition = 'transform 0.15s ease-out';
+
+      if (!state.moved && !e.target.closest('button')) {
+        const clickedPane = e.target.closest('.pane');
+        if (!clickedPane) return;
+        const paneIdx = Number(clickedPane.dataset.pane);
+
+        if (state.isPlaying) {
+          if (state.splitCount > 1 && paneIdx !== state.focusedPane && !clickedPane.classList.contains('pane-darkened')) {
+            setFocusedPane(paneIdx);
+          } else {
+            advanceSlide();
+          }
+        } else {
+          if (state.panePools[paneIdx].items.length === 0 || clickedPane.classList.contains('pane-darkened')) return;
+          if (state.splitCount === 1) {
+            advanceSinglePane(0, false);
+          } else if (paneIdx !== state.focusedPane) {
+            resetZoom();
+            setFocusedPane(paneIdx);
+          } else {
+            resetZoom();
+            advanceSinglePane(paneIdx, false);
+          }
+        }
+      }
+    });
+
+    // Init
+    loadPreferences();
+    syncPaneEmptyCards();
+  </script>
+</body>
+</html>
